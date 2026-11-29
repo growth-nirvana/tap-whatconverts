@@ -24,6 +24,18 @@ pipx install git+https://github.com/ORG_NAME/tap-whatconverts.git@main
 
 -->
 
+## Aria branch (`aria`, tags `v*-aria.N`)
+
+What Aria's runner installs (aria-singer-taps' `whatconverts` connector). `main` is what Hotglue installs, untouched.
+
+- Auth: a WhatConverts **master (agency)** API token and secret (HTTP basic). It reaches every account of the agency; `account_ids` keeps only some.
+- Streams: `whatconverts_accounts`, then per account `whatconverts_profiles`, `whatconverts_leads`, `whatconverts_tracking_phone_numbers`, `whatconverts_tracking_web_forms`. Every row carries `account_id` (text).
+- Leads: by `date_created`, from `start_date` on the first sync, later from each account's bookmark less `lookback_days` (default 30), to `end_date` (default today, UTC), in windows of at most 365 days (WhatConverts refuses a range over 400 days), 2,500 leads a page.
+- Free-form objects (`additional_fields`, `lead_analysis`, `mapped_fields`, `custom_fields`, ...) are JSON text; `quote_value`/`sales_value` are numbers.
+- Every list endpoint is paged (`page_number`/`total_pages`). 429/5xx are retried with back-off; a failed request logs one `REQUEST FAILED` line (tap, stream, status, account, window, a short error phrase), never the token or secret.
+
+`uv run --group test pytest tests` runs the tests against a mocked API.
+
 ## Configuration
 
 ### Accepted Config Options
